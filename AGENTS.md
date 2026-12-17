@@ -8,12 +8,13 @@ Welcome! This document is designed for AI coding agents to understand the reposi
 
 This repository implements a Model Context Protocol (MCP) server that provides weather forecasts from **SMHI (Sveriges Meteorologiska och Hydrologiska Institut)** for planning activities in Sweden.
 
-The primary entry point is [server.py](file:///home/olive/ai/smhi-mcp/server.py), which uses the [FastMCP](https://github.com/jlowin/fastmcp) framework to expose a single MCP tool called `get_weather_forecast`.
+The installable package is `smhi_mcp`. The console script is `smhi-mcp` (`smhi_mcp.server:main`). [server.py](file:///home/olive/ai/smhi-mcp/server.py) remains a compatibility launcher for `python server.py` and re-exports the public API. The server uses [FastMCP](https://github.com/jlowin/fastmcp) to expose a single MCP tool called `get_weather_forecast`.
 
 ### File Map
 
-- **[server.py](file:///home/olive/ai/smhi-mcp/server.py)**: Contains the MCP server instance, tool definitions, API integration, data models, parser logic, and human-readable text generation.
-- **[pyproject.toml](file:///home/olive/ai/smhi-mcp/pyproject.toml)**: Defines project metadata, dependencies (FastMCP, httpx, pydantic, loguru, tzdata), and tool configurations (ruff, pytest).
+- **[smhi_mcp/server.py](file:///home/olive/ai/smhi-mcp/smhi_mcp/server.py)**: MCP server instance, tool definitions, API integration, data models, parser logic, human-readable text, and `main()`.
+- **[server.py](file:///home/olive/ai/smhi-mcp/server.py)**: Compatibility launcher. `python server.py` and `MCP_TRANSPORT=http` behave as before.
+- **[pyproject.toml](file:///home/olive/ai/smhi-mcp/pyproject.toml)**: Project metadata, dependencies (FastMCP, httpx, pydantic, loguru, tzdata), the `smhi-mcp` script, and tool configurations (ruff, pytest).
 - **[tests/test_parse_forecast.py](file:///home/olive/ai/smhi-mcp/tests/test_parse_forecast.py)**: Unit tests for checking forecast parser logic against mock responses.
 - **`tests/fixtures/snow1_point_sample.json`**: Mock JSON response from the SMHI SNOW1 API used in tests.
 - **[README.md](file:///home/olive/ai/smhi-mcp/README.md)**: User-facing documentation and installation guide.
@@ -105,14 +106,17 @@ uv sync --group dev
 ### Run the MCP Server
 By default, the server runs using the **stdio** transport layer for local agent environments:
 ```bash
-uv run python server.py
+uv run smhi-mcp
 ```
+`uv run python server.py` starts the same server for existing deployments.
+
 To run as a web server using **HTTP transport** (useful for cloud/Docker deployments):
 ```bash
 export MCP_TRANSPORT=http
 export PORT=8000
 uv run python server.py
 ```
+`uv run smhi-mcp` honors the same `MCP_TRANSPORT` and `PORT` variables. The HTTP endpoint is `http://127.0.0.1:8000/mcp`.
 
 ### Running Tests
 Unit tests run deterministically via pytest by supplying a simulated timezone-aware current time:
@@ -134,3 +138,5 @@ uv run ruff format .
 1. **Keep Output User-Friendly**: When updating the `format_for_humans` or `generate_planning_tips` methods, make sure they remain highly actionable and clean. The goal is to provide concise recommendations for planning a person's day (e.g., commute, clothing, outdoor meetings).
 2. **Add Tests for New Mappings**: If you add new weather codes, modify precipitation labels, or alter parsing logic, write matching test cases in [tests/test_parse_forecast.py](file:///home/olive/ai/smhi-mcp/tests/test_parse_forecast.py) to prevent regression.
 3. **Respect API Limits & Error Handling**: SMHI is a public data service without API keys. Ensure that HTTP requests have reasonable timeouts (e.g., 30s) and handle exceptions gracefully, logging issues to the log files.
+
+Updates to this guide were written with the help of an AI assistant.

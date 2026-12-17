@@ -1,9 +1,12 @@
 {
   "mcpServers": {
     "smhi_weather": {
-      "command": "uv",
-      "args": ["run", "python", "path/to/smhi-weather-mcp/server.py"],
-      "enabled": true
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/Leopaexd/smhi-mcp",
+        "smhi-mcp"
+      ]
     }
   }
 }

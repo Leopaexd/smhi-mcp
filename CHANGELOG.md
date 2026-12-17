@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-17
+
+### Added
+- Installable `smhi_mcp` package and `smhi-mcp` console script, so `uvx --from git+https://github.com/Leopaexd/smhi-mcp smhi-mcp` runs the server.
+- README install and MCP client examples for Cursor, Claude Desktop, `uvx`, and `MCP_TRANSPORT=http`.
+
+### Changed
+- `LICENSE` is standard MIT text. The SMHI CC BY 4.0 data-credit note now lives in the README.
+- Project URLs point at `https://github.com/Leopaexd/smhi-mcp`.
+- Distribution name is `smhi-mcp` (the repository and console script name).
+- Runtime dependencies are bumped to current releases, including FastMCP 4.2.10, httpx 0.29.0, pydantic 2.14.4, loguru 0.8.0, and tzdata 2026.6. This covers the open Dependabot updates (FastMCP and the uv group, plus transitive `diskcache` and `lupa` bumps).
+
+### Fixed
+- The wheel no longer installs a bare top-level `server.py`. `uv run python server.py` and `MCP_TRANSPORT=http` still start the same `get_weather_forecast` server.
+
 ## [1.1.0] - 2026-04-08
 
 ### Changed
