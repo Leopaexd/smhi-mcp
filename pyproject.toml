@@ -1,13 +1,14 @@
 [project]
-name = "smhi-weather-mcp"
-version = "1.1.0"
+name = "smhi-mcp"
+version = "1.2.0"
 description = "MCP server providing SMHI weather forecasts for daily planning in Sweden"
 authors = [
     {name = "Oliver Glant", email = "oliver.glant@gmail.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["mcp", "weather", "smhi", "sweden", "forecast", "planning"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -20,36 +21,39 @@ classifiers = [
 ]
 
 dependencies = [
-    "fastmcp>=0.2.0",
-    "httpx>=0.27.0",
-    "pydantic>=2.0.0",
-    "loguru>=0.7.0",
-    "tzdata>=2024.1",
+    "fastmcp>=4.2.10",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "loguru>=0.8.0",
+    "tzdata>=2026.6",
 ]
 
 [dependency-groups]
 dev = [
-    "pytest>=8.0.0",
-    "ruff>=0.8.0",
-    "ty>=0.0.1a1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/Leopaexd/smhi-weather-mcp"
-Repository = "https://github.com/Leopaexd/smhi-weather-mcp"
-Issues = "https://github.com/Leopaexd/smhi-weather-mcp/issues"
+Homepage = "https://github.com/Leopaexd/smhi-mcp"
+Repository = "https://github.com/Leopaexd/smhi-mcp"
+Issues = "https://github.com/Leopaexd/smhi-mcp/issues"
+
+[project.scripts]
+smhi-mcp = "smhi_mcp.server:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["."]
+packages = ["smhi_mcp"]
 
 [tool.ruff]
 target-version = "py311"
 line-length = 120
-src = [".", "tests"]
+src = [".", "smhi_mcp", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

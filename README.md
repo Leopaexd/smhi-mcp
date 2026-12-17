@@ -20,45 +20,106 @@ This server integrates Swedish weather forecasts directly into your AI assistant
 
 ## Installation
 
-### Using uv (recommended)
+Requires Python 3.11 or newer and [uv](https://docs.astral.sh/uv/).
+
+### uvx from GitHub
+
+This installs the package and starts the `smhi-mcp` console script:
 
 ```bash
-uv pip install fastmcp httpx pydantic loguru
+uvx --from git+https://github.com/Leopaexd/smhi-mcp smhi-mcp
 ```
 
-### Using pip
+### Checkout
 
 ```bash
-pip install fastmcp httpx pydantic loguru
+git clone https://github.com/Leopaexd/smhi-mcp.git
+cd smhi-mcp
+uv sync
+uv run smhi-mcp
 ```
 
-## Configuration
-
-Add to your MCP settings (e.g., `.cursor/mcp.json` for Cursor):
-
-```json
-{
-  "mcpServers": {
-    "smhi_weather": {
-      "command": "uv",
-      "args": ["run", "python", "path/to/smhi_weather_mcp/server.py"],
-      "enabled": true
-    }
-  }
-}
-```
-
-Or run directly:
+Deployments that already start the repo file can keep doing that. It launches the same server:
 
 ```bash
-python server.py
+uv run python server.py
 ```
+
+### HTTP transport
+
+`MCP_TRANSPORT=http` serves Streamable HTTP on `0.0.0.0`. `PORT` defaults to `8000`. The MCP endpoint is `http://127.0.0.1:8000/mcp`.
+
+```bash
+MCP_TRANSPORT=http PORT=8000 uv run smhi-mcp
+```
+
+`uv run python server.py` reads the same variables, so existing HTTP deployments stay on that command.
 
 ### Tests (development)
 
 ```bash
 uv sync --group dev
 uv run pytest
+```
+
+## MCP client configuration
+
+Cursor (`.cursor/mcp.json` or `~/.cursor/mcp.json`) and Claude Desktop (`claude_desktop_config.json`) use the same `mcpServers` block.
+
+Claude Desktop config locations:
+
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- Linux: `~/.config/Claude/claude_desktop_config.json`
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+### uvx
+
+```json
+{
+  "mcpServers": {
+    "smhi_weather": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/Leopaexd/smhi-mcp",
+        "smhi-mcp"
+      ]
+    }
+  }
+}
+```
+
+The same JSON is in [`.mcp-example.json`](.mcp-example.json).
+
+### Local checkout
+
+From the repository directory, `uv run smhi-mcp` uses the project environment. In a client config, point `--directory` at that checkout (the folder that contains `pyproject.toml`):
+
+```json
+{
+  "mcpServers": {
+    "smhi_weather": {
+      "command": "uv",
+      "args": ["run", "--directory", "/home/you/smhi-mcp", "smhi-mcp"]
+    }
+  }
+}
+```
+
+Replace `/home/you/smhi-mcp` with the absolute path `pwd` prints after you clone.
+
+### HTTP
+
+Start the server with `MCP_TRANSPORT=http`, then point the client at the endpoint:
+
+```json
+{
+  "mcpServers": {
+    "smhi_weather": {
+      "url": "http://127.0.0.1:8000/mcp"
+    }
+  }
+}
 ```
 
 ## Usage
@@ -201,16 +262,23 @@ Logs are stored in `logs/smhi_weather_mcp.log` with:
 - Check "Forecast updated" timestamp
 - Re-run the tool to fetch latest data
 
+## Data attribution
+
+Weather data provided by SMHI (Sveriges Meteorologiska och Hydrologiska Institut) is licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+- https://www.smhi.se/
+- https://creativecommons.org/licenses/by/4.0/
+
+Keep this credit when you reuse SMHI forecast data. The software in this repository is under the MIT license below.
+
 ## Credits
 
 - Weather data: [SMHI - Sveriges Meteorologiska och Hydrologiska Institut](https://www.smhi.se)
-- License: Creative Commons Attribution 4.0 International
+- Data license: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
 - Built with: [FastMCP](https://github.com/jlowin/fastmcp)
 
 ## License
 
-MIT License
+MIT License. See [LICENSE](LICENSE).
 
----
-
-**Note:** SMHI data is used under CC-BY 4.0 license with proper attribution.
+Parts of this README were written with the help of an AI assistant.
